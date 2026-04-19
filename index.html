@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Nike Chat Pro - सिक्योर वीडियो कॉल</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #1a1a2e;
+            width: 100%;
+            height: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            overflow: hidden;
+        }
+
+        .app-container {
+            width: 100%;
+            height: 100vh;
+            background: #f8f9fc;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+        }
+
+        /* Header */
+        .chat-header {
+            background: #075e54;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .current-user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .admin-badge {
+            background: #ff9800;
+            color: #1a1a2e;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 10px;
+            margin-left: 8px;
+        }
+
+        .security-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .security-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .call-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .call-btn {
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        .call-btn.voice { background: #25D366; }
+        .call-btn.video { background: #34B7F1; }
+
+        /* Users Bar */
+        .users-bar {
+            background: #ffffff;
+            padding: 12px;
+            overflow-x: auto;
+            white-space: nowrap;
+            display: flex;
+            gap: 10px;
+            flex-shrink: 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .user-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #f0f2f5;
+            padding: 6px 12px;
+            border-radius: 30px;
+            color: #1f2937;
+            cursor: pointer;
+            font-size: 13px;
+            position: relative;
+        }
+
+        .user-chip.active {
+            background: #34B7F1;
+            color: white;
+        }
+
+        .user-chip.blocked {
+            background: #dc3545;
+            color: white;
+            opacity: 0.6;
+            text-decoration: line-through;
+        }
+
+        .user-status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #25D366;
+        }
+
+        /* Messages Area */
+        .messages-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: #e5ddd5;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 8px 12px;
+            border-radius: 18px;
+            word-wrap: break-word;
+            animation: fadeIn 0.2s;
+        }
+
+        .message.sent {
+            background: #dcf8c5;
+            color: #1f2937;
+            align-self: flex-end;
+        }
+
+        .message.received {
+            background: white;
+            color: #1f2937;
+            align-self: flex-start;
+        }
+
+        .message.system {
+            background: #ff9800;
+            color: white;
+            align-self: center;
+            max-width: 90%;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .message-name {
+            font-size: 11px;
+            font-weight: bold;
+            margin-bottom: 4px;
+            color: #075e54;
+        }
+
+        .message-text {
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .message-time {
+            font-size: 10px;
+            text-align: right;
+            margin-top: 4px;
+            color: #888;
+        }
+
+        /* Input Area */
+        .input-area {
+            background: white;
+            padding: 10px 16px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .input-area input {
+            flex: 1;
+            padding: 10px 16px;
+            border: 1px solid #e5e7eb;
+            border-radius: 30px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .input-area button {
+            background: #075e54;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 30px;
+            cursor: pointer;
+        }
+
+        /* Video Call Modal */
+        .video-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 2000;
+            flex-direction: column;
+        }
+
+        .remote-video-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .remote-video-container video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .local-video-container {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 100px;
+            height: 140px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid white;
+            z-index: 10;
+        }
+
+        .local-video-container video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .call-controls-bar {
+            position: absolute;
+            bottom: 30px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            padding: 15px;
+            z-index: 20;
+            flex-wrap: wrap;
+        }
+
+        .call-control-btn {
+            background: rgba(50, 50, 60, 0.9);
+            border: none;
+            color: white;
+            padding: 12px 16px;
+            border-radius: 50px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .call-control-btn.end-call {
+            background: #dc3545;
+        }
+
+        /* Security Modals */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 3000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-card {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            width: 85%;
+            max-width: 350px;
+        }
+
+        .modal-card h3 {
+            margin-bottom: 15px;
+            color: #075e54;
+        }
+
+        .modal-card input, .modal-card select {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+        }
+
+        .modal-card button {
+            background: #075e54;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 25px;
+            width: 100%;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+
+        .modal-card .close-btn {
+            background: #dc3545;
+            margin-top: 5px;
+        }
+
+        /* Incoming Call */
+        .incoming-call-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 3500;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .incoming-call-card {
+            background: #1a1a2e;
+            padding: 30px;
+            border-radius: 30px;
+            text-align: center;
+            color: white;
+        }
+
+        .incoming-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .incoming-btn.accept {
+            background: #25D366;
+            padding: 12px 25px;
+            border-radius: 40px;
+            border: none;
+            color: white;
+        }
+
+        .incoming-btn.reject {
+            background: #dc3545;
+            padding: 12px 25px;
+            border-radius: 40px;
+            border: none;
+            color: white;
+        }
+
+        /* Login */
+        .login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #075e54, #128C7E);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 4000;
+        }
+
+        .login-card {
+            background: white;
+            padding: 30px;
+            border-radius: 30px;
+            text-align: center;
+            width: 85%;
+            max-width: 320px;
+        }
+
+        .login-card input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+        }
+
+        .login-card button {
+            background: #075e54;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 25px;
+            width: 100%;
+        }
+
+        .room-code-input {
+            text-align: center;
+            font-size: 18px;
+            letter-spacing: 2px;
+        }
+
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1f2937;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 12px;
+            z-index: 1500;
+        }
+
+        .admin-panel {
+            position: fixed;
+            right: 10px;
+            top: 60px;
+            background: white;
+            border-radius: 15px;
+            padding: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 100;
+            display: none;
+        }
+
+        .admin-panel.show {
+            display: block;
+        }
+
+        .admin-panel button {
+            display: block;
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        @media (min-width: 768px) {
+            .local-video-container {
+                width: 150px;
+                height: 200px;
+            }
+        }
+    </style>
+    
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+</head>
+<body>
+
+<!-- Login Screen -->
+<div class="login-screen" id="loginScreen">
+    <div class="login-card">
+        <h1>🔒 Nike Chat Pro</h1>
+        <p>सुरक्षित चैट और वीडियो कॉल</p>
+        <input type="text" id="usernameInput" placeholder="अपना निकनेम" maxlength="20">
+        <input type="text" id="roomCodeInput" class="room-code-input" placeholder="रूम कोड (4 अंक)" maxlength="4">
+        <button onclick="joinChat()">🔐 चैट में जाएं</button>
+        <p style="font-size: 12px; margin-top: 10px;">रूम कोड: 1234 (डिफॉल्ट)</p>
+    </div>
+</div>
+
+<!-- Main App -->
+<div class="app-container" id="appContainer" style="display: none;">
+    <div class="chat-header">
+        <div class="current-user-info">
+            <span class="online-dot"></span>
+            <span id="currentUserName"></span>
+            <span id="adminBadge" class="admin-badge" style="display: none;">👑 एडमिन</span>
+        </div>
+        <div class="security-buttons">
+            <button class="security-btn" onclick="showAdminPanel()">🛡️ एडमिन</button>
+            <button class="security-btn" onclick="showBlockUserModal()">🚫 ब्लॉक</button>
+            <button class="security-btn" onclick="showChangeRoomModal()">🔑 रूम बदलें</button>
+        </div>
+        <div class="call-buttons">
+            <button class="call-btn voice" onclick="startVoiceCall()">🎤 वॉइस</button>
+            <button class="call-btn video" onclick="startVideoCall()">📹 वीडियो</button>
+        </div>
+    </div>
+    
+    <div class="users-bar" id="usersBar">
+        <div>🔄 लोड हो रहा...</div>
+    </div>
+    
+    <div class="messages-area" id="messagesArea">
+        <div style="text-align: center; color: #888; padding: 20px;">👋 नमस्ते!</div>
+    </div>
+    
+    <div class="input-area">
+        <input type="text" id="messageInput" placeholder="मैसेज लिखें..." onkeypress="if(event.key==='Enter') sendMessage()">
+        <button onclick="sendMessage()">📤 भेजें</button>
+    </div>
+</div>
+
+<!-- Admin Panel -->
+<div class="admin-panel" id="adminPanel">
+    <button onclick="kickUser()">🚪 यूजर को किक करें</button>
+    <button onclick="banUser()">⛔ यूजर को बैन करें</button>
+    <button onclick="makeAdmin()">👑 एडमिन बनाएं</button>
+    <button onclick="clearAllMessages()">🗑️ सभी मैसेज डिलीट</button>
+    <button onclick="showAdminPanel()">❌ बंद करें</button>
+</div>
+
+<!-- Block User Modal -->
+<div class="modal-overlay" id="blockModal">
+    <div class="modal-card">
+        <h3>🚫 यूजर ब्लॉक करें</h3>
+        <select id="blockUserSelect"></select>
+        <button onclick="blockUser()">ब्लॉक करें</button>
+        <button class="close-btn" onclick="closeModal('blockModal')">बंद करें</button>
+    </div>
+</div>
+
+<!-- Change Room Modal -->
+<div class="modal-overlay" id="changeRoomModal">
+    <div class="modal-card">
+        <h3>🔑 रूम कोड बदलें</h3>
+        <p>केवल एडमिन बदल सकता है</p>
+        <input type="text" id="newRoomCode" placeholder="नया 4 अंक कोड" maxlength="4">
+        <button onclick="changeRoomCode()">बदलें</button>
+        <button class="close-btn" onclick="closeModal('changeRoomModal')">बंद करें</button>
+    </div>
+</div>
+
+<!-- Video Call Modal -->
+<div class="video-modal" id="videoModal">
+    <div class="remote-video-container">
+        <video id="remoteVideo" autoplay playsinline></video>
+    </div>
+    <div class="local-video-container">
+        <video id="localVideo" autoplay muted playsinline></video>
+    </div>
+    <div class="call-controls-bar">
+        <button class="call-control-btn" onclick="toggleMute()">🎤</button>
+        <button class="call-control-btn" onclick="toggleVideo()">📹</button>
+        <button class="call-control-btn" onclick="switchCamera()">🔄</button>
+        <button class="call-control-btn end-call" onclick="endCall()">🔴</button>
+    </div>
+</div>
+
+<!-- Incoming Call -->
+<div class="incoming-call-modal" id="incomingCallModal">
+    <div class="incoming-call-card">
+        <h2>📞 इनकमिंग कॉल</h2>
+        <p id="incomingCallerName"></p>
+        <div class="incoming-buttons">
+            <button class="incoming-btn accept" onclick="acceptCall()">✅ Accept</button>
+            <button class="incoming-btn reject" onclick="rejectCall()">❌ Reject</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==================== Firebase Config ====================
+    const firebaseConfig = {
+        apiKey: "AIzaSyBZuW2L9FIbkdGPNC8e7f9Tr8ygepxTpYk",
+        authDomain: "socialsite-238815.firebaseapp.com",
+        databaseURL: "https://socialsite-238815-default-rtdb.firebaseio.com",
+        projectId: "socialsite-238815",
+        storageBucket: "socialsite-238815.firebasestorage.app",
+        messagingSenderId: "733894538955",
+        appId: "1:733894538955:web:92efe01ead27702136cd4e"
+    };
+    
+    // Initialize
+    let database;
+    let isFirebaseReady = false;
+    
+    try {
+        firebase.initializeApp(firebaseConfig);
+        database = firebase.database();
+        isFirebaseReady = true;
+        console.log("✅ Firebase Connected!");
+    } catch(e) {
+        alert("Firebase Error!");
+    }
+    
+    // ==================== Global Variables ====================
+    let currentUsername = "";
+    let currentRoom = "";
+    let isAdmin = false;
+    let blockedUsers = [];
+    let bannedUsers = [];
+    let targetUserId = null;
+    let localStream = null;
+    let peerConnection = null;
+    let activeCall = false;
+    let currentCamera = 'user';
+    let pendingOffer = null;
+    let incomingFrom = null;
+    let lastMessageTime = 0;
+    let messageCount = 0;
+    
+    // ==================== Simple Encryption ====================
+    function simpleEncrypt(text) {
+        let encrypted = "";
+        for(let i = 0; i < text.length; i++) {
+            encrypted += String.fromCharCode(text.charCodeAt(i) + 3);
+        }
+        return encrypted;
+    }
+    
+    function simpleDecrypt(text) {
+        let decrypted = "";
+        for(let i = 0; i < text.length; i++) {
+            decrypted += String.fromCharCode(text.charCodeAt(i) - 3);
+        }
+        return decrypted;
+    }
+    
+    // ==================== Join Chat with Room Code ====================
+    function joinChat() {
+        let name = document.getElementById('usernameInput').value.trim();
+        let roomCode = document.getElementById('roomCodeInput').value.trim();
+        
+        if(!name) {
+            alert("❌ नाम लिखें!");
+            return;
+        }
+        if(!roomCode) {
+            roomCode = "1234";
+        }
+        if(roomCode.length !== 4) {
+            alert("❌ रूम कोड 4 अंक का होना चाहिए!");
+            return;
+        }
+        
+        currentUsername = name;
+        currentRoom = roomCode;
+        
+        // Check if user is admin (first user or code "0000")
+        checkAdminStatus();
+        
+        document.getElementById('currentUserName').innerText = currentUsername;
+        if(isAdmin) {
+            document.getElementById('adminBadge').style.display = 'inline-block';
+        }
+        
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('appContainer').style.display = 'flex';
+        
+        setupPresence();
+        listenForMessages();
+        setupSignaling();
+        loadBlockedUsers();
+        
+        addSystemMessage(`${currentUsername} चैट में जुड़े! 🎉`);
+    }
+    
+    function checkAdminStatus() {
+        // Admin if room code is "0000" or first user in room
+        isAdmin = (currentRoom === "0000");
+        
+        // Also check if admin list says so
+        database.ref('rooms/' + currentRoom + '/admin').once('value', (snapshot) => {
+            if(!snapshot.exists()) {
+                database.ref('rooms/' + currentRoom + '/admin').set(currentUsername);
+                isAdmin = true;
+            } else if(snapshot.val() === currentUsername) {
+                isAdmin = true;
+            }
+        });
+    }
+    
+    // ==================== Presence System ====================
+    function setupPresence() {
+        const userRef = database.ref('rooms/' + currentRoom + '/users/' + currentUsername);
+        userRef.set({
+            name: currentUsername,
+            status: 'online',
+            lastSeen: Date.now(),
+            isAdmin: isAdmin
+        });
+        userRef.onDisconnect().remove();
+        
+        database.ref('rooms/' + currentRoom + '/users').on('value', (snapshot) => {
+            const users = snapshot.val() || {};
+            const userList = Object.keys(users);
+            const usersBar = document.getElementById('usersBar');
+            
+            if(userList.length === 0) {
+                usersBar.innerHTML = '<div>🤔 कोई ऑनलाइन नहीं</div>';
+                return;
+            }
+            
+            const isBlocked = (u) => blockedUsers.includes(u);
+            
+            usersBar.innerHTML = userList.map(u => `
+                <div class="user-chip ${targetUserId === u ? 'active' : ''} ${isBlocked(u) ? 'blocked' : ''}" 
+                     onclick="${isBlocked(u) ? '' : `selectUser('${u}')`}">
+                    <div class="user-status-dot"></div>
+                    <span>${escapeHtml(u)}</span>
+                    ${users[u]?.isAdmin ? '👑' : ''}
+                    ${isBlocked(u) ? '🚫' : ''}
+                </div>
+            `).join('');
+        });
+    }
+    
+    // ==================== Messages with Encryption ====================
+    function sendMessage() {
+        const msg = document.getElementById('messageInput').value.trim();
+        if(!msg) return;
+        if(!targetUserId && !isAdmin) {
+            showNotification("पहले कोई यूजर सेलेक्ट करें!");
+            return;
+        }
+        
+        // Spam protection
+        const now = Date.now();
+        if(now - lastMessageTime < 1000) {
+            messageCount++;
+            if(messageCount > 5) {
+                showNotification("⚠️ स्पैम न करें! थोड़ी देर रुकें");
+                return;
+            }
+        } else {
+            messageCount = 0;
+        }
+        lastMessageTime = now;
+        
+        const encryptedMsg = simpleEncrypt(msg);
+        
+        const messageObj = {
+            text: encryptedMsg,
+            from: currentUsername,
+            to: targetUserId || "all",
+            time: new Date().toLocaleTimeString(),
+            timestamp: Date.now(),
+            room: currentRoom
+        };
+        
+        addMessageToChat({...messageObj, text: msg}, true);
+        
+        database.ref('rooms/' + currentRoom + '/messages').push(messageObj);
+        document.getElementById('messageInput').value = '';
+        
+        // Auto delete old messages (keep last 20)
+        setTimeout(autoDeleteMessages, 1000);
+    }
+    
+    function listenForMessages() {
+        database.ref('rooms/' + currentRoom + '/messages').on('child_added', (snapshot) => {
+            const msg = snapshot.val();
+            
+            if(msg.from !== currentUsername && !bannedUsers.includes(msg.from)) {
+                try {
+                    const decryptedText = simpleDecrypt(msg.text);
+                    addMessageToChat({...msg, text: decryptedText}, false);
+                    
+                    if(msg.from !== "System") {
+                        showNotification(`📨 ${msg.from}: ${decryptedText.substring(0, 30)}`);
+                    }
+                } catch(e) {
+                    addMessageToChat(msg, false);
+                }
+            }
+        });
+    }
+    
+    function autoDeleteMessages() {
+        database.ref('rooms/' + currentRoom + '/messages').orderByChild('timestamp').once('value', (snapshot) => {
+            const messages = [];
+            snapshot.forEach((child) => {
+                messages.push({ key: child.key, ...child.val() });
+            });
+            messages.sort((a, b) => a.timestamp - b.timestamp);
+            
+            if(messages.length > 20) {
+                const toDelete = messages.slice(0, messages.length - 20);
+                toDelete.forEach(msg => {
+                    database.ref('rooms/' + currentRoom + '/messages/' + msg.key).remove();
+                });
+            }
+        });
+    }
+    
+    function addMessageToChat(msg, isSent) {
+        const area = document.getElementById('messagesArea');
+        const div = document.createElement('div');
+        div.className = `message ${isSent ? 'sent' : (msg.from === "System" ? 'system' : 'received')}`;
+        
+        let nameDisplay = msg.from;
+        if(msg.from === "System") nameDisplay = "📢 System";
+        
+        div.innerHTML = `
+            <div class="message-name">${escapeHtml(nameDisplay)}</div>
+            <div class="message-text">${escapeHtml(msg.text)}</div>
+            <div class="message-time">${msg.time}</div>
+        `;
+        
+        area.appendChild(div);
+        area.scrollTop = area.scrollHeight;
+        
+        if(area.children.length > 100) {
+            area.removeChild(area.children[0]);
+        }
+    }
+    
+    function addSystemMessage(text) {
+        const msg = {
+            text: text,
+            from: "System",
+            time: new Date().toLocaleTimeString(),
+            timestamp: Date.now()
+        };
+        addMessageToChat(msg, false);
+        database.ref('rooms/' + currentRoom + '/messages').push({...msg, room: currentRoom});
+    }
+    
+    // ==================== Security Functions ====================
+    function loadBlockedUsers() {
+        database.ref('rooms/' + currentRoom + '/blocked').on('value', (snapshot) => {
+            blockedUsers = snapshot.val() || [];
+            updateUsersList();
+        });
+        database.ref('rooms/' + currentRoom + '/banned').on('value', (snapshot) => {
+            bannedUsers = snapshot.val() || [];
+        });
+    }
+    
+    function blockUser() {
+        const select = document.getElementById('blockUserSelect');
+        const userToBlock = select.value;
+        if(!userToBlock) return;
+        
+        if(!blockedUsers.includes(userToBlock)) {
+            blockedUsers.push(userToBlock);
+            database.ref('rooms/' + currentRoom + '/blocked').set(blockedUsers);
+            addSystemMessage(`🚫 ${userToBlock} को ब्लॉक कर दिया गया!`);
+        }
+        closeModal('blockModal');
+    }
+    
+    function kickUser() {
+        const users = Object.keys(database.ref('rooms/' + currentRoom + '/users'));
+        const userToKick = prompt("किस यूजर को किक करना है?");
+        if(userToKick && userToKick !== currentUsername && isAdmin) {
+            database.ref('rooms/' + currentRoom + '/users/' + userToKick).remove();
+            addSystemMessage(`🚪 ${userToKick} को किक कर दिया गया!`);
+        }
+    }
+    
+    function banUser() {
+        const userToBan = prompt("किस यूजर को बैन करना है?");
+        if(userToBan && userToBan !== currentUsername && isAdmin) {
+            if(!bannedUsers.includes(userToBan)) {
+                bannedUsers.push(userToBan);
+                database.ref('rooms/' + currentRoom + '/banned').set(bannedUsers);
+                database.ref('rooms/' + currentRoom + '/users/' + userToBan).remove();
+                addSystemMessage(`⛔ ${userToBan} को बैन कर दिया गया!`);
+            }
+        }
+    }
+    
+    function makeAdmin() {
+        const userToMakeAdmin = prompt("किस यूजर को एडमिन बनाना है?");
+        if(userToMakeAdmin && isAdmin) {
+            database.ref('rooms/' + currentRoom + '/admin').set(userToMakeAdmin);
+            addSystemMessage(`👑 ${userToMakeAdmin} अब एडमिन है!`);
+        }
+    }
+    
+    function changeRoomCode() {
+        const newCode = document.getElementById('newRoomCode').value.trim();
+        if(newCode && newCode.length === 4 && isAdmin) {
+            currentRoom = newCode;
+            database.ref('rooms/' + currentRoom + '/settings').set({ code: newCode });
+            addSystemMessage(`🔑 रूम कोड बदलकर ${newCode} कर दिया गया!`);
+            closeModal('changeRoomModal');
+        } else if(!isAdmin) {
+            showNotification("❌ केवल एडमिन रूम कोड बदल सकता है!");
+        }
+    }
+    
+    function clearAllMessages() {
+        if(isAdmin && confirm("सभी मैसेज डिलीट करें?")) {
+            database.ref('rooms/' + currentRoom + '/messages').remove();
+            addSystemMessage("🗑️ सभी मैसेज डिलीट कर दिए गए!");
+        }
+    }
+    
+    function showAdminPanel() {
+        const panel = document.getElementById('adminPanel');
+        panel.classList.toggle('show');
+        
+        // Update block user select
+        const select = document.getElementById('blockUserSelect');
+        database.ref('rooms/' + currentRoom + '/users').once('value', (snapshot) => {
+            const users = snapshot.val() || {};
+            select.innerHTML = Object.keys(users).map(u => `<option value="${u}">${u}</option>`).join('');
+        });
+    }
+    
+    function selectUser(user) {
+        if(blockedUsers.includes(user)) {
+            showNotification(`🚫 ${user} को आपने ब्लॉक कर रखा है!`);
+            return;
+        }
+        targetUserId = user;
+        showNotification(`💬 ${user} से बात कर रहे हैं`);
+    }
+    
+    function updateUsersList() {
+        // Handled in presence listener
+    }
+    
+    // ==================== WebRTC Functions ====================
+    function setupSignaling() {
+        database.ref('signaling/' + currentUsername).on('child_added', async (snapshot) => {
+            const data = snapshot.val();
+            if(data.type === 'offer' && !activeCall) {
+                incomingFrom = data.from;
+                document.getElementById('incomingCallerName').innerText = data.from;
+                document.getElementById('incomingCallModal').style.display = 'flex';
+                pendingOffer = data;
+                snapshot.ref.remove();
+            } else if(data.type === 'answer' && peerConnection) {
+                await peerConnection.setRemoteDescription(new RTCSessionDescription({ type: 'answer', sdp: data.sdp }));
+                snapshot.ref.remove();
+            } else if(data.type === 'ice-candidate' && peerConnection) {
+                await peerConnection.addIceCandidate(new RTCIceCandidate(data.candidate));
+                snapshot.ref.remove();
+            } else if(data.type === 'end-call') {
+                endCall();
+                snapshot.ref.remove();
+            }
+        });
+    }
+    
+    function acceptCall() {
+        document.getElementById('incomingCallModal').style.display = 'none';
+        if(pendingOffer) {
+            targetUserId = incomingFrom;
+            handleOffer(pendingOffer.sdp, pendingOffer.callType);
+            pendingOffer = null;
+        }
+    }
+    
+    function rejectCall() {
+        document.getElementById('incomingCallModal').style.display = 'none';
+        if(incomingFrom) {
+            database.ref('signaling/' + incomingFrom).push({ type: 'end-call', from: currentUsername });
+        }
+        pendingOffer = null;
+    }
+    
+    async function startVideoCall() {
+        if(!targetUserId) { showNotification("पहले यूजर सेलेक्ट करें!"); return; }
+        if(activeCall) return;
+        
+        activeCall = true;
+        await setupLocalStream(true);
+        
+        const peerConfig = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+        peerConnection = new RTCPeerConnection(peerConfig);
+        
+        localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
+        
+        peerConnection.ontrack = (e) => {
+            document.getElementById('remoteVideo').srcObject = e.streams[0];
+        };
+        
+        peerConnection.onicecandidate = (e) => {
+            if(e.candidate) {
+                database.ref('signaling/' + targetUserId).push({
+                    type: 'ice-candidate',
+                    from: currentUsername,
+                    candidate: e.candidate
+                });
+            }
+        };
+        
+        const offer = await peerConnection.createOffer();
+        await peerConnection.setLocalDescription(offer);
+        
+        database.ref('signaling/' + targetUserId).push({
+            type: 'offer',
+            from: currentUsername,
+            sdp: offer.sdp,
+            callType: 'video'
+        });
+        
+        document.getElementById('videoModal').style.display = 'flex';
+    }
+    
+    async function startVoiceCall() {
+        if(!targetUserId) { showNotification("पहले यूजर सेलेक्ट करें!"); return; }
+        if(activeCall) return;
+        
+        activeCall = true;
+        await setupLocalStream(false);
+        
+        const peerConfig = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+        peerConnection = new RTCPeerConnection(peerConfig);
+        
+        localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
+        
+        peerConnection.ontrack = (e) => {
+            // Voice only
+        };
+        
+        peerConnection.onicecandidate = (e) => {
+            if(e.candidate) {
+                database.ref('signaling/' + targetUserId).push({
+                    type: 'ice-candidate',
+                    from: currentUsername,
+                    candidate: e.candidate
+                });
+            }
+        };
+        
+        const offer = await peerConnection.createOffer();
+        await peerConnection.setLocalDescription(offer);
+        
+        database.ref('signaling/' + targetUserId).push({
+            type: 'offer',
+            from: currentUsername,
+            sdp: offer.sdp,
+            callType: 'voice'
+        });
+        
+        showNotification("📞 वॉइस कॉल शुरू...");
+    }
+    
+    async function handleOffer(sdp, callType) {
+        await setupLocalStream(callType === 'video');
+        
+        const peerConfig = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+        peerConnection = new RTCPeerConnection(peerConfig);
+        
+        localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
+        
+        peerConnection.ontrack = (e) => {
+            document.getElementById('remoteVideo').srcObject = e.streams[0];
+        };
+        
+        peerConnection.onicecandidate = (e) => {
+            if(e.candidate) {
+                database.ref('signaling/' + targetUserId).push({
+                    type: 'ice-candidate',
+                    from: currentUsername,
+                    candidate: e.candidate
+                });
+            }
+        };
+        
+        await peerConnection.setRemoteDescription(new RTCSessionDescription({ type: 'offer', sdp }));
+        const answer = await peerConnection.createAnswer();
+        await peerConnection.setLocalDescription(answer);
+        
+        database.ref('signaling/' + targetUserId).push({
+            type: 'answer',
+            from: currentUsername,
+            sdp: answer.sdp
+        });
+        
+        document.getElementById('videoModal').style.display = 'flex';
+    }
+    
+    async function setupLocalStream(isVideo) {
+        if(localStream) localStream.getTracks().forEach(t => t.stop());
+        localStream = await navigator.mediaDevices.getUserMedia({
+            audio: true,
+            video: isVideo ? { facingMode: currentCamera } : false
+        });
+        document.getElementById('localVideo').srcObject = localStream;
+    }
+    
+    function toggleMute() {
+        if(localStream) {
+            const audioTrack = localStream.getAudioTracks()[0];
+            if(audioTrack) audioTrack.enabled = !audioTrack.enabled;
+        }
+    }
+    
+    function toggleVideo() {
+        if(localStream) {
+            const videoTrack = localStream.getVideoTracks()[0];
+            if(videoTrack) videoTrack.enabled = !videoTrack.enabled;
+        }
+    }
+    
+    async function switchCamera() {
+        currentCamera = currentCamera === 'user' ? 'environment' : 'user';
+        if(activeCall) {
+            await setupLocalStream(true);
+        }
+    }
+    
+    function endCall() {
+        if(peerConnection) peerConnection.close();
+        if(localStream) localStream.getTracks().forEach(t => t.stop());
+        if(targetUserId) {
+            database.ref('signaling/' + targetUserId).push({ type: 'end-call', from: currentUsername });
+        }
+        activeCall = false;
+        document.getElementById('videoModal').style.display = 'none';
+        showNotification("📞 कॉल समाप्त");
+    }
+    
+    // ==================== Helper Functions ====================
+    function showNotification(msg) {
+        const notif = document.createElement('div');
+        notif.className = 'notification';
+        notif.innerText = msg;
+        document.body.appendChild(notif);
+        setTimeout(() => notif.remove(), 2500);
+    }
+    
+    function closeModal(id) {
+        document.getElementById(id).style.display = 'none';
+    }
+    
+    function escapeHtml(str) {
+        if(!str) return '';
+        return str.replace(/[&<>]/g, (m) => {
+            if(m === '&') return '&amp;';
+            if(m === '<') return '&lt;';
+            if(m === '>') return '&gt;';
+            return m;
+        });
+    }
+</script>
+</body>
+</html>
